@@ -503,6 +503,10 @@
                 font-size: 0.95rem;
             }
         }
+        nav[role="navigation"] svg, .pagination svg {
+            width: 1.125rem !important;
+            height: 1.125rem !important;
+        }
     </style>
     
     @stack('styles')
@@ -1469,7 +1473,11 @@
                                 width: 100% !important;
                             }
                         }
-                    </style>
+                        nav[role="navigation"] svg, .pagination svg {
+            width: 1.125rem !important;
+            height: 1.125rem !important;
+        }
+    </style>
                 <style>
                     /* Sidebar ancho fijo en escritorio */
                     @media (min-width: 768px) {
@@ -1494,7 +1502,11 @@
                             margin-left: 0 !important;
                         }
                     }
-                </style>
+                    nav[role="navigation"] svg, .pagination svg {
+            width: 1.125rem !important;
+            height: 1.125rem !important;
+        }
+    </style>
             <!-- Main Content -->
             <main class="bg-light overflow-auto w-100" style="min-height: 100vh;" :class="darkMode ? 'bg-dark' : 'bg-light'">
                 <!-- Mobile header spacing -->
