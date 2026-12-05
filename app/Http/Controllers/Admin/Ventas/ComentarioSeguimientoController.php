@@ -31,7 +31,7 @@ class ComentarioSeguimientoController extends Controller
     {
         $request->validate([
             'contenido' => 'required|string',
-            'archivo' => 'nullable|file|max:10240', // 10MB máximo
+            'archivo' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,pdf,doc,docx,xls,xlsx,txt,zip,rar|max:10240', // 10MB máximo
         ]);
         
         $seguimiento = SeguimientoCotizacion::findOrFail($seguimientoId);
@@ -69,7 +69,7 @@ class ComentarioSeguimientoController extends Controller
     {
         $request->validate([
             'contenido' => 'required|string',
-            'archivo' => 'nullable|file|max:10240', // 10MB máximo
+            'archivo' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,pdf,doc,docx,xls,xlsx,txt,zip,rar|max:10240', // 10MB máximo
         ]);
         
         $comentario = ComentarioSeguimiento::where('seguimiento_id', $seguimientoId)

@@ -44,6 +44,7 @@ public function index(Request $request)
     $estados = EstadoCotizacion::all();
     
     $cotizaciones = Cotizacion::with(['cliente', 'estado', 'almacen', 'usuario', 'seguimientos'])
+        ->when(!auth()->user()->esAdmin(), fn($q) => $q->where('user_id', auth()->id()))
         ->estado($request->estado_id)
         ->cliente($request->cliente_id)
         ->fechaRango($request->fecha_desde, $request->fecha_hasta)

@@ -36,6 +36,7 @@ class UsuarioController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'marcas_asignadas' => $request->input('marcas_asignadas', []),
         ]);
 
         if ($request->has('roles')) {
@@ -72,6 +73,7 @@ class UsuarioController extends Controller
         $data = [
             'name' => $request->name,
             'email' => $request->email,
+            'marcas_asignadas' => $request->input('marcas_asignadas', []),
         ];
 
         if ($request->filled('password')) {

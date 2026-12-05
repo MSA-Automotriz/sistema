@@ -17,14 +17,7 @@ class SeguimientoCotizacionController extends Controller
      */
     public function index($cotizacionId)
     {
-        $cotizacion = Cotizacion::findOrFail($cotizacionId);
-        $seguimientos = $cotizacion->seguimientos()
-                                 ->with('usuario')
-                                 ->latest('fecha_seguimiento')
-                                 ->get();
-
-        return view('admin.ventas.cotizaciones.seguimientos.index', 
-               compact('cotizacion', 'seguimientos'));
+        return redirect()->route('admin.ventas.cotizaciones.gestionar', $cotizacionId);
     }
 
     /**
@@ -125,7 +118,7 @@ class SeguimientoCotizacionController extends Controller
         ]);
     
         if ($redirectToIndex) {
-            return redirect()->route('admin.ventas.cotizaciones.seguimientos.index', $cotizacionId)
+            return redirect()->route('admin.ventas.cotizaciones.gestionar', $cotizacionId)
                 ->with('success', 'Seguimiento agregado correctamente');
         }
     
@@ -138,11 +131,7 @@ class SeguimientoCotizacionController extends Controller
      */
     public function show($cotizacionId, $seguimientoId)
     {
-        $seguimiento = SeguimientoCotizacion::where('cotizacion_id', $cotizacionId)
-            ->findOrFail($seguimientoId);
-
-        return view('admin.ventas.cotizaciones.seguimientos.show', 
-               compact('seguimiento'));
+        return redirect()->route('admin.ventas.cotizaciones.gestionar', $cotizacionId);
     }
 
     /**
@@ -150,11 +139,7 @@ class SeguimientoCotizacionController extends Controller
      */
     public function edit($cotizacionId, $seguimientoId)
     {
-        $seguimiento = SeguimientoCotizacion::where('cotizacion_id', $cotizacionId)
-            ->findOrFail($seguimientoId);
-
-        return view('admin.ventas.cotizaciones.seguimientos.edit', 
-               compact('seguimiento'));
+        return redirect()->route('admin.ventas.cotizaciones.gestionar', $cotizacionId);
     }
 
     /**
@@ -191,7 +176,7 @@ class SeguimientoCotizacionController extends Controller
             'fecha_recordatorio' => $fecha_recordatorio,
         ]);
 
-        return redirect()->route('admin.ventas.cotizaciones.seguimientos.index', $cotizacionId)
+        return redirect()->route('admin.ventas.cotizaciones.gestionar', $cotizacionId)
             ->with('success', 'Seguimiento actualizado correctamente');
     }
 
@@ -205,7 +190,7 @@ class SeguimientoCotizacionController extends Controller
 
         $seguimiento->delete();
 
-        return redirect()->route('admin.ventas.cotizaciones.seguimientos.index', $cotizacionId)
+        return redirect()->route('admin.ventas.cotizaciones.gestionar', $cotizacionId)
             ->with('success', 'Seguimiento eliminado correctamente');
     }
 
@@ -245,7 +230,7 @@ class SeguimientoCotizacionController extends Controller
             ->orderBy('fecha_recordatorio')
             ->get();
             
-        return view('admin.ventas.cotizaciones.recordatorios', compact('recordatorios'));
+        return view('admin.ventas.cotizaciones.proceso.recordatorios', compact('recordatorios'));
     }
     
     /**

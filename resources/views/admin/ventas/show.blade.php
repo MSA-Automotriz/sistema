@@ -219,7 +219,7 @@
                                                             @endif
                                                         </strong>
                                                         @if($detalle->parte && $detalle->parte->codigo)
-                                                            <br><small class="text-muted">
+                                                             <br><small class="text-muted">
                                                                 Código: {{ $detalle->parte->codigo }}
                                                             </small>
                                                         @endif
@@ -267,7 +267,7 @@
                                         <td colspan="5" class="text-right"><strong>Subtotal:</strong></td>
                                         <td class="text-right">
                                             <strong>
-                                                {{ $venta->moneda == 'Soles' ? 'S/' : ' 
+                                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
                                                 {{ number_format($venta->subtotal, 2) }}
                                             </strong>
                                         </td>
@@ -285,22 +285,21 @@
                                     </tr>
                                     @if($estadisticasVenta['descuento_total'] > 0)
                                     <tr>
-                                        <td colspan="5" class="text-right"><strong>Descuentos:</strong></td>
-                                        <td class="text-right">
-                                            <strong class="text-success">
-                                                -{{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                                                {{ number_format($estadisticasVenta['descuento_total'], 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
+                                         <td colspan="5" class="text-right"><strong>Descuentos:</strong></td>
+                                         <td class="text-right">
+                                             <strong class="text-success">
+                                                 -{{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
+                                                 {{ number_format($estadisticasVenta['descuento_total'], 2) }}
+                                             </strong>
+                                         </td>
+                                         <td></td>
+                                     </tr>
                                     @endif
                                     <tr class="bg-primary text-white">
                                         <td colspan="5" class="text-right"><strong>TOTAL:</strong></td>
                                         <td class="text-right">
                                             <strong>
                                                 {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                 }} 
                                                 {{ number_format($venta->total, 2) }}
                                             </strong>
                                         </td>
@@ -403,41 +402,7 @@
                         <div class="col-6">
                             <div class="text-center">
                                 <h4 class="text-success mb-1">
-                                    {{ $venta->moneda == 'Soles' ? 'S/' : ' 
-                                                {{ number_format($venta->subtotal, 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="5" class="text-right"><strong>IGV (18%):</strong></td>
-                                        <td class="text-right">
-                                            <strong>
-                                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                                                {{ number_format($venta->igv, 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    @if($estadisticasVenta['descuento_total'] > 0)
-                                    <tr>
-                                        <td colspan="5" class="text-right"><strong>Descuentos:</strong></td>
-                                        <td class="text-right">
-                                            <strong class="text-success">
-                                                -{{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                                                {{ number_format($estadisticasVenta['descuento_total'], 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    @endif
-                                    <tr class="bg-primary text-white">
-                                        <td colspan="5" class="text-right"><strong>TOTAL:</strong></td>
-                                        <td class="text-right">
-                                            <strong>
-                                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                 }} 
-                                    {{ number_format($venta->monto_abonado, 2) }}
+                                    {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} {{ number_format($venta->monto_abonado, 2) }}
                                 </h4>
                                 <p class="text-muted mb-0">Abonado</p>
                             </div>
@@ -445,41 +410,7 @@
                         <div class="col-6">
                             <div class="text-center">
                                 <h4 class="text-{{ $venta->saldo_pendiente > 0 ? 'danger' : 'success' }} mb-1">
-                                    {{ $venta->moneda == 'Soles' ? 'S/' : ' 
-                                                {{ number_format($venta->subtotal, 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="5" class="text-right"><strong>IGV (18%):</strong></td>
-                                        <td class="text-right">
-                                            <strong>
-                                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                                                {{ number_format($venta->igv, 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    @if($estadisticasVenta['descuento_total'] > 0)
-                                    <tr>
-                                        <td colspan="5" class="text-right"><strong>Descuentos:</strong></td>
-                                        <td class="text-right">
-                                            <strong class="text-success">
-                                                -{{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                                                {{ number_format($estadisticasVenta['descuento_total'], 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    @endif
-                                    <tr class="bg-primary text-white">
-                                        <td colspan="5" class="text-right"><strong>TOTAL:</strong></td>
-                                        <td class="text-right">
-                                            <strong>
-                                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                 }} 
-                                    {{ number_format($venta->saldo_pendiente, 2) }}
+                                    {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} {{ number_format($venta->saldo_pendiente, 2) }}
                                 </h4>
                                 <p class="text-muted mb-0">Pendiente</p>
                             </div>
@@ -504,122 +435,20 @@
                         <tr>
                             <td><strong>Subtotal:</strong></td>
                             <td class="text-right">
-                                {{ $venta->moneda == 'Soles' ? 'S/' : ' 
-                                                {{ number_format($venta->subtotal, 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="5" class="text-right"><strong>IGV (18%):</strong></td>
-                                        <td class="text-right">
-                                            <strong>
-                                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                                                {{ number_format($venta->igv, 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    @if($estadisticasVenta['descuento_total'] > 0)
-                                    <tr>
-                                        <td colspan="5" class="text-right"><strong>Descuentos:</strong></td>
-                                        <td class="text-right">
-                                            <strong class="text-success">
-                                                -{{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                                                {{ number_format($estadisticasVenta['descuento_total'], 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    @endif
-                                    <tr class="bg-primary text-white">
-                                        <td colspan="5" class="text-right"><strong>TOTAL:</strong></td>
-                                        <td class="text-right">
-                                            <strong>
-                                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                 }} 
-                                {{ number_format($venta->subtotal, 2) }}
+                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} {{ number_format($venta->subtotal, 2) }}
                             </td>
                         </tr>
                         <tr>
                             <td><strong>IGV:</strong></td>
                             <td class="text-right">
-                                {{ $venta->moneda == 'Soles' ? 'S/' : ' 
-                                                {{ number_format($venta->subtotal, 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="5" class="text-right"><strong>IGV (18%):</strong></td>
-                                        <td class="text-right">
-                                            <strong>
-                                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                                                {{ number_format($venta->igv, 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    @if($estadisticasVenta['descuento_total'] > 0)
-                                    <tr>
-                                        <td colspan="5" class="text-right"><strong>Descuentos:</strong></td>
-                                        <td class="text-right">
-                                            <strong class="text-success">
-                                                -{{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                                                {{ number_format($estadisticasVenta['descuento_total'], 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    @endif
-                                    <tr class="bg-primary text-white">
-                                        <td colspan="5" class="text-right"><strong>TOTAL:</strong></td>
-                                        <td class="text-right">
-                                            <strong>
-                                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                 }} 
-                                {{ number_format($venta->igv, 2) }}
+                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} {{ number_format($venta->igv, 2) }}
                             </td>
                         </tr>
                         @if($estadisticasVenta['descuento_total'] > 0)
                         <tr class="text-success">
                             <td><strong>Descuentos:</strong></td>
                             <td class="text-right">
-                                -{{ $venta->moneda == 'Soles' ? 'S/' : ' 
-                                                {{ number_format($venta->subtotal, 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="5" class="text-right"><strong>IGV (18%):</strong></td>
-                                        <td class="text-right">
-                                            <strong>
-                                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                                                {{ number_format($venta->igv, 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    @if($estadisticasVenta['descuento_total'] > 0)
-                                    <tr>
-                                        <td colspan="5" class="text-right"><strong>Descuentos:</strong></td>
-                                        <td class="text-right">
-                                            <strong class="text-success">
-                                                -{{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                                                {{ number_format($estadisticasVenta['descuento_total'], 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    @endif
-                                    <tr class="bg-primary text-white">
-                                        <td colspan="5" class="text-right"><strong>TOTAL:</strong></td>
-                                        <td class="text-right">
-                                            <strong>
-                                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                 }} 
-                                {{ number_format($estadisticasVenta['descuento_total'], 2) }}
+                                -{{ $venta->moneda == 'Soles' ? 'S/' : '$' }} {{ number_format($estadisticasVenta['descuento_total'], 2) }}
                             </td>
                         </tr>
                         @endif
@@ -627,41 +456,7 @@
                             <td><strong>TOTAL:</strong></td>
                             <td class="text-right">
                                 <strong>
-                                    {{ $venta->moneda == 'Soles' ? 'S/' : ' 
-                                                {{ number_format($venta->subtotal, 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="5" class="text-right"><strong>IGV (18%):</strong></td>
-                                        <td class="text-right">
-                                            <strong>
-                                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                                                {{ number_format($venta->igv, 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    @if($estadisticasVenta['descuento_total'] > 0)
-                                    <tr>
-                                        <td colspan="5" class="text-right"><strong>Descuentos:</strong></td>
-                                        <td class="text-right">
-                                            <strong class="text-success">
-                                                -{{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                                                {{ number_format($estadisticasVenta['descuento_total'], 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    @endif
-                                    <tr class="bg-primary text-white">
-                                        <td colspan="5" class="text-right"><strong>TOTAL:</strong></td>
-                                        <td class="text-right">
-                                            <strong>
-                                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                 }} 
-                                    {{ number_format($venta->total, 2) }}
+                                    {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} {{ number_format($venta->total, 2) }}
                                 </strong>
                             </td>
                         </tr>
@@ -693,41 +488,7 @@
                                 <div class="timeline-marker bg-success"></div>
                                 <div class="timeline-content">
                                     <h6 class="mb-1">
-                                        {{ $venta->moneda == 'Soles' ? 'S/' : ' 
-                                                {{ number_format($venta->subtotal, 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="5" class="text-right"><strong>IGV (18%):</strong></td>
-                                        <td class="text-right">
-                                            <strong>
-                                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                                                {{ number_format($venta->igv, 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    @if($estadisticasVenta['descuento_total'] > 0)
-                                    <tr>
-                                        <td colspan="5" class="text-right"><strong>Descuentos:</strong></td>
-                                        <td class="text-right">
-                                            <strong class="text-success">
-                                                -{{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                                                {{ number_format($estadisticasVenta['descuento_total'], 2) }}
-                                            </strong>
-                                        </td>
-                                        <td></td>
-                                    </tr>
-                                    @endif
-                                    <tr class="bg-primary text-white">
-                                        <td colspan="5" class="text-right"><strong>TOTAL:</strong></td>
-                                        <td class="text-right">
-                                            <strong>
-                                                {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} 
-                 }} 
-                                        {{ number_format($pago->monto, 2) }}
+                                        {{ $venta->moneda == 'Soles' ? 'S/' : '$' }} {{ number_format($pago->monto, 2) }}
                                     </h6>
                                     <p class="text-muted mb-1">
                                         <small>
@@ -821,21 +582,21 @@
                     <div class="form-group">
                         <label for="monto">Monto a Pagar *</label>
                         <input type="number" 
-                               class="form-control" 
-                               id="monto" 
-                               name="monto" 
-                               step="0.01" 
-                               min="0.01" 
-                               required>
+                                class="form-control" 
+                                id="monto" 
+                                name="monto" 
+                                step="0.01" 
+                                min="0.01" 
+                                required>
                         <small class="text-muted">Saldo pendiente: <span id="saldoPendiente"></span></small>
                     </div>
                     <div class="form-group">
                         <label for="referencia">Referencia</label>
                         <input type="text" 
-                               class="form-control" 
-                               id="referencia" 
-                               name="referencia" 
-                               placeholder="Nº de operación, banco, etc.">
+                                class="form-control" 
+                                id="referencia" 
+                                name="referencia" 
+                                placeholder="Nº de operación, banco, etc.">
                     </div>
                     <div class="form-group">
                         <label for="comentario">Comentario</label>
@@ -1004,4 +765,4 @@ document.getElementById('monto').addEventListener('input', function() {
     }
 });
 </script>
-@endsection 
+@endsection

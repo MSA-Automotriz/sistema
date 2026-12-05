@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
 class VehiculoController extends Controller
 {
     // Vista principal con pestañas
-    public function vehiculosIndex()
+    public function vehiculosIndex(Request $request)
     {
         $Vehiculos = Vehiculo::with(['marca', 'modelo', 'version', 'anioModelo'])->paginate(10);
         $marcas = Marca::paginate(10);
@@ -24,8 +24,38 @@ class VehiculoController extends Controller
         $aniosModelo = AnioModelo::paginate(10);
         $colores = Color::paginate(10);
 
+        $marcasStock = auth()->user()->marcasPermitidas();
+        $tiposStock = \App\Models\VehiculoStock::tiposDisponibles();
+        $primeraMarca = array_key_first($marcasStock) ?? 'CHEVROLET';
+        $marcaSeleccionada = $request->get('marca', $primeraMarca);
+        if (!array_key_exists($marcaSeleccionada, $marcasStock)) {
+            $marcaSeleccionada = $primeraMarca;
+        }
+        $tipoSeleccionado = $request->get('tipo', 'inventario');
+        $tabActivo = $request->get('tab', 'catalogo');
+
+        $stockQuery = \App\Models\VehiculoStock::where('marca_clave', $marcaSeleccionada)
+            ->where('tipo_plantilla', $tipoSeleccionado);
+
+        if ($request->filled('search_stock')) {
+            $s = $request->search_stock;
+            $stockQuery->where(function ($q) use ($s) {
+                $q->where('vin', 'like', "%{$s}%")
+                  ->orWhere('nro_motor', 'like', "%{$s}%")
+                  ->orWhere('modelo', 'like', "%{$s}%")
+                  ->orWhere('nombre_cliente', 'like', "%{$s}%")
+                  ->orWhere('numero_placa', 'like', "%{$s}%");
+            });
+        }
+        if ($request->filled('status_stock')) {
+            $stockQuery->where('status_unidad', $request->status_stock);
+        }
+
+        $stockItems = $stockQuery->orderBy('id', 'desc')->paginate(15, ['*'], 'stock_page')->withQueryString();
+
         return view('admin.productos-servicios.vehiculos.pestanas', compact(
-            'Vehiculos', 'marcas', 'modelos', 'versiones', 'aniosModelo', 'colores'
+            'Vehiculos', 'marcas', 'modelos', 'versiones', 'aniosModelo', 'colores',
+            'marcasStock', 'tiposStock', 'marcaSeleccionada', 'tipoSeleccionado', 'tabActivo', 'stockItems'
         ));
     }
 

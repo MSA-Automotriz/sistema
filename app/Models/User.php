@@ -20,6 +20,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'marcas_asignadas',
     ];
 
     protected $hidden = [
@@ -38,7 +39,28 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'marcas_asignadas' => 'array',
         ];
+    }
+
+    /**
+     * Determina si el usuario es Administrador o tiene acceso total
+     */
+    public function esAdmin(): bool
+    {
+        return $this->hasRole('admin') || $this->hasRole('administrador') || $this->hasRole('Administrador') || $this->hasRole('sistemas') || $this->hasPermission('usuarios');
+    }
+
+    /**
+     * Devuelve las marcas de stock permitidas para el usuario
+     */
+    public function marcasPermitidas(): array
+    {
+        $todas = VehiculoStock::marcasDisponibles();
+        if ($this->esAdmin() || empty($this->marcas_asignadas)) {
+            return $todas;
+        }
+        return array_intersect_key($todas, array_flip($this->marcas_asignadas));
     }
 
     /**

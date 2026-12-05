@@ -21,7 +21,7 @@ class ComentarioSeguimientoOrdenController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'contenido' => 'required|string',
-                'archivo' => 'nullable|file|max:10240', // 10MB máximo
+                'archivo' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,pdf,doc,docx,xls,xlsx,txt,zip,rar|max:10240', // 10MB máximo
             ]);
     
             if ($validator->fails()) {
@@ -88,7 +88,7 @@ class ComentarioSeguimientoOrdenController extends Controller
             // Validar la solicitud
             $validator = Validator::make($request->all(), [
                 'contenido' => 'required|string',
-                'archivo' => 'nullable|file|max:10240', // Máximo 10MB
+                'archivo' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,pdf,doc,docx,xls,xlsx,txt,zip,rar|max:10240', // Máximo 10MB
             ]);
 
             if ($validator->fails()) {

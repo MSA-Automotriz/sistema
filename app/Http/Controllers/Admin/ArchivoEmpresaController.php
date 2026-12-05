@@ -39,10 +39,11 @@ class ArchivoEmpresaController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'archivo'              => 'required|file|max:20480',
+            'archivo'              => 'required|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,odt,ods,txt,csv,jpg,jpeg,png,gif,webp,svg,zip,rar,7z|max:20480',
             'nombre_personalizado' => 'nullable|string|max:150',
         ], [
             'archivo.required' => 'Debe seleccionar un archivo para subir.',
+            'archivo.mimes'    => 'Tipo de archivo no permitido por razones de seguridad.',
             'archivo.max'      => 'El archivo no debe pesar más de 20 MB.',
         ]);
 

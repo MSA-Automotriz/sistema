@@ -80,9 +80,7 @@ class ReglaVencimientoCotizacionController extends Controller
      */
     public function show(ReglaVencimientoCotizacion $regla)
     {
-        $regla->load('estadoVencido', 'cotizaciones');
-        
-        return view('admin.configuracion.reglas-vencimiento-cotizaciones.show', compact('regla'));
+        return redirect()->route('admin.configuracion.reglas-vencimiento-cotizaciones.edit', $regla);
     }
 
     /**

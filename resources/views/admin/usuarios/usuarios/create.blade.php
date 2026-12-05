@@ -52,6 +52,20 @@
                             <small class="form-text text-muted">Mantén presionado Ctrl para seleccionar múltiples roles.</small>
                         </div>
                         <div class="mb-3">
+                            <label class="form-label fw-semibold">Marcas Asignadas (para Vendedores)</label>
+                            <div class="row g-2">
+                                @foreach(\App\Models\VehiculoStock::marcasDisponibles() as $clave => $info)
+                                    <div class="col-md-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="marcas_asignadas[]" value="{{ $clave }}" id="marca_{{ $clave }}">
+                                            <label class="form-check-label" for="marca_{{ $clave }}">{{ $info['nombre'] }}</label>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                            <small class="form-text text-muted">Si no marcas ninguna (o si es Administrador), tendrá acceso a todas las marcas.</small>
+                        </div>
+                        <div class="mb-3">
                             <button type="submit" class="btn btn-primary">Crear Usuario</button>
                             <a href="{{ route('admin.usuarios.usuarios.index') }}" class="btn btn-secondary">Cancelar</a>
                         </div>

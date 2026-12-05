@@ -7,7 +7,7 @@ use App\Http\Controllers\Admin\Ventas\OportunidadController;
 use App\Http\Controllers\Admin\Configuracion\Maestros\FabricanteController;
 use App\Http\Controllers\Admin\Configuracion\Maestros\EstandarMantenimientoController;
 use App\Http\Controllers\Admin\Configuracion\Maestros\CargoController;
-use App\Http\Controllers\Admin\Almacenes\Categorias\ClasificacionVehiculoController;
+use App\Http\Controllers\Admin\Configuracion\Maestros\ClasificacionVehiculoController;
 use App\Http\Controllers\Admin\Almacenes\Categorias\CategoriasPartesController;
 use App\Http\Controllers\Admin\Configuracion\Categorias\CategoriasServiciosController;
 use App\Http\Controllers\Admin\Configuracion\Maestros\BancoController;
@@ -15,7 +15,6 @@ use App\Http\Controllers\Admin\Configuracion\CentroCostoController;
 use App\Http\Controllers\Admin\Mantenimiento\VehiculoMantenimientoController;
 use App\Http\Controllers\Admin\Mantenimiento\CitaMantenimientoController;
 use App\Http\Controllers\Admin\Mantenimiento\OrdenTrabajoMantenimientoController;
-use App\Http\Controllers\Admin\Mantenimiento\FacturaController;
 use App\Http\Controllers\Admin\Almacenes\VehiculoController;
 use App\Http\Controllers\Admin\Almacenes\AlmacenController;
 use App\Http\Controllers\Admin\Almacenes\ParteController;
@@ -46,7 +45,7 @@ use App\Http\Controllers\Admin\Almacenes\InventarioController;
 use App\Http\Controllers\Admin\Almacenes\MovimientoController;
 use App\Http\Controllers\Admin\Talleres\TallerController;
 use App\Http\Controllers\Admin\Establecimientos\EstablecimientoController;
-use App\Http\Controllers\Admin\ventas\NotaPedidoController;
+use App\Http\Controllers\Admin\Ventas\NotaPedidoController;
 use App\Http\Controllers\Admin\Ventas\DocumentoSunarpController;
 use App\Http\Controllers\Admin\Ventas\PlacaController;
 use App\Http\Controllers\Admin\Ventas\DocumentoController;
@@ -57,8 +56,8 @@ use App\Http\Controllers\Admin\Ventas\EstadoCotizacionController;
 use App\Http\Controllers\Admin\Ventas\CotizacionOrdenTrabajoController;
 use App\Http\Controllers\Admin\Ventas\POSController;
 use App\Http\Controllers\Admin\Ventas\PagoVentaController;
-use App\Http\Controllers\Admin\TipoCambioController;
-use App\Http\Controllers\Admin\PlanMantenimientoController;
+use App\Http\Controllers\Admin\Configuracion\TipoCambioController;
+use App\Http\Controllers\Admin\Mantenimiento\PlanMantenimientoController;
 use App\Http\Middleware\CheckAdminAccess;
 
 
@@ -72,7 +71,7 @@ Route::post('/login', [App\Http\Controllers\Auth\LoginController::class, 'login'
 
 // Rutas públicas de seguimiento
 Route::get('/tracking', [App\Http\Controllers\TrackingController::class, 'index'])->name('tracking.index');
-Route::post('/tracking/buscar', [App\Http\Controllers\TrackingController::class, 'buscarVenta'])->name('tracking.buscar');
+Route::post('/tracking/buscar', [App\Http\Controllers\TrackingController::class, 'buscarVenta'])->middleware('throttle:30,1')->name('tracking.buscar');
 
 ### Rutas protegidas por autenticación y acceso al admin
 Route::middleware(['auth', CheckAdminAccess::class])->group(function () {
@@ -104,6 +103,9 @@ Route::middleware(['auth', CheckAdminAccess::class])->group(function () {
             ->name('cambiar-estado');
         Route::get('/buscar-servicios', [CotizacionController::class, 'buscarServicios'])->name('buscarServicios');
         Route::get('/buscar-clientes', [CotizacionController::class, 'buscarClientes'])->name('buscar-clientes');
+        Route::get('/buscarClientes', [CotizacionController::class, 'buscarClientes'])->name('buscarClientes');
+        Route::post('/manage-column', [CotizacionController::class, 'manageColumn'])->name('manage-column');
+        Route::delete('/delete-column/{id}', [CotizacionController::class, 'deleteColumn'])->name('delete-column');
         Route::get('/buscar-vehiculos', [CotizacionController::class, 'buscarVehiculos'])->name('buscar-vehiculos');
         // Ruta existente para gestión
         Route::get('/{cotizacion}/gestionar', [CotizacionController::class, 'gestionar'])->name('gestionar');
@@ -221,6 +223,10 @@ Route::middleware(['auth', CheckAdminAccess::class])->group(function () {
         
         // Ruta para cuentas por cobrar
         Route::get('/cuentas-por-cobrar', [PagoVentaController::class, 'cuentasPorCobrar'])->name('cuentas-por-cobrar');
+
+        // Recordatorios de seguimiento
+        Route::get('/recordatorios', [App\Http\Controllers\Admin\Ventas\SeguimientoCotizacionController::class, 'recordatorios'])->name('recordatorios');
+        Route::patch('/recordatorios/{id}/completar', [App\Http\Controllers\Admin\Ventas\SeguimientoCotizacionController::class, 'completarRecordatorio'])->name('recordatorios.completar');
     });
 
     # Módulo Ventas - Oportunidades
@@ -290,6 +296,14 @@ Route::middleware(['auth', CheckAdminAccess::class])->group(function () {
             Route::put('/{banco}', [BancoController::class, 'update'])->name('update');
             Route::delete('/{banco}', [BancoController::class, 'destroy'])->name('destroy');
         });
+        Route::prefix('clasificacion_vehiculos')->name('clasificacion_vehiculos.')->group(function () {
+            Route::get('/', [ClasificacionVehiculoController::class, 'index'])->name('index');
+            Route::get('/create', [ClasificacionVehiculoController::class, 'create'])->name('create');
+            Route::post('/', [ClasificacionVehiculoController::class, 'store'])->name('store');
+            Route::get('/{clasificacionVehiculo}/edit', [ClasificacionVehiculoController::class, 'edit'])->name('edit');
+            Route::put('/{clasificacionVehiculo}', [ClasificacionVehiculoController::class, 'update'])->name('update');
+            Route::delete('/{clasificacionVehiculo}', [ClasificacionVehiculoController::class, 'destroy'])->name('destroy');
+        });
     });
 
     # Módulo Partes - Categorías Partes
@@ -303,7 +317,7 @@ Route::middleware(['auth', CheckAdminAccess::class])->group(function () {
     });
 
     # Módulo Almacenes - Categorías de Servicios Tercerizados
-    Route::prefix('admin/productos-servicios/servicios')->name('admin.productos-servicios.servicios.')->group(function () {
+    Route::prefix('admin/productos-servicios/servicios')->name('admin.productos-servicios.servicios.')->middleware('permission:almacenes')->group(function () {
         // Route::get('/', [ServiciosController::class, 'index'])->name('index');
         // Route::get('/create', [ServiciosController::class, 'create'])->name('create');
         // Route::post('/', [ServiciosController::class, 'store'])->name('store');
@@ -547,19 +561,19 @@ Route::middleware(['auth', 'admin.access', 'permission:mantenimiento'])->prefix(
 
     # Módulo Configuración - Tipos de Cambio
     Route::prefix('admin/configuracion/tipos-cambio')->name('admin.configuracion.tipos-cambio.')->middleware('permission:configuracion')->group(function () {
-        Route::get('/', [App\Http\Controllers\Admin\TipoCambioController::class, 'index'])->name('index');
-        Route::get('/create', [App\Http\Controllers\Admin\TipoCambioController::class, 'create'])->name('create');
-        Route::post('/', [App\Http\Controllers\Admin\TipoCambioController::class, 'store'])->name('store');
-        Route::get('/{tipoCambio}', [App\Http\Controllers\Admin\TipoCambioController::class, 'show'])->name('show');
-        Route::get('/{tipoCambio}/edit', [App\Http\Controllers\Admin\TipoCambioController::class, 'edit'])->name('edit');
-        Route::put('/{tipoCambio}', [App\Http\Controllers\Admin\TipoCambioController::class, 'update'])->name('update');
-        Route::delete('/{tipoCambio}', [App\Http\Controllers\Admin\TipoCambioController::class, 'destroy'])->name('destroy');
-        Route::post('/sunat', [App\Http\Controllers\Admin\TipoCambioController::class, 'obtenerDeSunat'])->name('sunat');
-        Route::post('/{tipoCambio}/toggle', [App\Http\Controllers\Admin\TipoCambioController::class, 'toggleActivo'])->name('toggle');
+        Route::get('/', [TipoCambioController::class, 'index'])->name('index');
+        Route::get('/create', [TipoCambioController::class, 'create'])->name('create');
+        Route::post('/', [TipoCambioController::class, 'store'])->name('store');
+        Route::get('/{tipoCambio}', [TipoCambioController::class, 'show'])->name('show');
+        Route::get('/{tipoCambio}/edit', [TipoCambioController::class, 'edit'])->name('edit');
+        Route::put('/{tipoCambio}', [TipoCambioController::class, 'update'])->name('update');
+        Route::delete('/{tipoCambio}', [TipoCambioController::class, 'destroy'])->name('destroy');
+        Route::post('/sunat', [TipoCambioController::class, 'obtenerDeSunat'])->name('sunat');
+        Route::post('/{tipoCambio}/toggle', [TipoCambioController::class, 'toggleActivo'])->name('toggle');
     });
 
     # API para tipos de cambio (para uso en POS y otros módulos)
-    Route::get('api/tipo-cambio', [App\Http\Controllers\Admin\TipoCambioController::class, 'api'])->name('api.tipo-cambio');
+    Route::get('api/tipo-cambio', [TipoCambioController::class, 'api'])->name('api.tipo-cambio');
 
     # Módulo Almacenes - Servicios Tercerizados
     Route::prefix('admin/almacenes/servicios-terceros')->name('admin.almacenes.servicios-terceros.')->middleware('permission:almacenes')->group(function () {
@@ -581,9 +595,18 @@ Route::middleware(['auth', 'admin.access', 'permission:mantenimiento'])->prefix(
         Route::delete('/{taller}', [TallerController::class, 'destroy'])->name('destroy');
     });
     # Módulo Vehículos
-    Route::prefix('admin/productos-servicios/vehiculos')->name('admin.productos-servicios.vehiculos.')->middleware('permission:almacenes')->group(function () {
+    Route::prefix('admin/productos-servicios/vehiculos')->name('admin.productos-servicios.vehiculos.')->middleware('permission:vehiculos')->group(function () {
         // Ruta que carga la vista pestanas.blade.php
         Route::get('/', [VehiculoController::class, 'vehiculosIndex'])->name('index');
+
+        // Rutas de Stock / Inventario de Vehículos por Marca y Plantilla
+        Route::prefix('stock')->name('stock.')->group(function () {
+            Route::get('/', [App\Http\Controllers\Admin\Almacenes\VehiculoStockController::class, 'index'])->name('index');
+            Route::post('/', [App\Http\Controllers\Admin\Almacenes\VehiculoStockController::class, 'store'])->name('store');
+            Route::put('/{id}', [App\Http\Controllers\Admin\Almacenes\VehiculoStockController::class, 'update'])->name('update');
+            Route::delete('/{id}', [App\Http\Controllers\Admin\Almacenes\VehiculoStockController::class, 'destroy'])->name('destroy');
+            Route::post('/importar', [App\Http\Controllers\Admin\Almacenes\VehiculoStockController::class, 'importar'])->name('importar');
+        });
     
         // Rutas de CRUD para vehículo catálogo
         Route::prefix('caracteristicas/vehiculo')->name('caracteristicas.vehiculo.')->group(function () {
@@ -737,7 +760,8 @@ Route::middleware(['auth', 'admin.access', 'permission:mantenimiento'])->prefix(
         Route::get('/reporte-inventario', [InventarioReporteController::class, 'inventario'])->name('reporte-inventario');
     
         // Devoluciones
-        Route::get('devoluciones/buscar', [DevolucionProveedorController::class, 'buscarItems'])->name('devoluciones.buscar-items');
+        Route::get('devoluciones/buscar', [DevolucionProveedorController::class, 'buscarItems'])->name('devoluciones.buscar');
+        Route::get('devoluciones/buscar-items', [DevolucionProveedorController::class, 'buscarItems'])->name('devoluciones.buscar-items');
         Route::get('devoluciones', [DevolucionProveedorController::class, 'index'])->name('devoluciones.index');
         Route::get('devoluciones/create', [DevolucionProveedorController::class, 'create'])->name('devoluciones.create');
         Route::post('devoluciones', [DevolucionProveedorController::class, 'store'])->name('devoluciones.store');
@@ -791,34 +815,35 @@ Route::middleware(['auth', 'admin.access', 'permission:mantenimiento'])->prefix(
 
     # Módulo Ventas - Ventas
     Route::prefix('admin/ventas/ventas')->name('admin.ventas.ventas.')->middleware('permission:ventas')->group(function () {
-        // Route::get('/guias-entrega', [App\Http\Controllers\Admin\Ventas\GuiaEntregaController::class, 'index'])->name('guias-entrega.index');
-        // Route::get('/guias-entrega/create', [App\Http\Controllers\Admin\Ventas\GuiaEntregaController::class, 'create'])->name('guias-entrega.create');
-        // Route::post('/guias-entrega', [App\Http\Controllers\Admin\Ventas\GuiaEntregaController::class, 'store'])->name('guias-entrega.store');
-        // Route::get('/guias-entrega/{guia}', [App\Http\Controllers\Admin\Ventas\GuiaEntregaController::class, 'show'])->name('guias-entrega.show');
-        // Route::get('/guias-entrega/{guia}/edit', [App\Http\Controllers\Admin\Ventas\GuiaEntregaController::class, 'edit'])->name('guias-entrega.edit');
-        // Route::put('/guias-entrega/{guia}', [App\Http\Controllers\Admin\Ventas\GuiaEntregaController::class, 'update'])->name('guias-entrega.update');
-        // Route::delete('/guias-entrega/{guia}', [App\Http\Controllers\Admin\Ventas\GuiaEntregaController::class, 'destroy'])->name('guias-entrega.destroy');
-        // Route::get('/vales-devolucion', [App\Http\Controllers\Admin\Ventas\ValesDevolucionController::class, 'index'])->name('vales-devolucion.index');
-        // Route::get('/vales-devolucion/create', [App\Http\Controllers\Admin\Ventas\ValesDevolucionController::class, 'create'])->name('vales-devolucion.create');
-        // Route::post('/vales-devolucion', [App\Http\Controllers\Admin\Ventas\ValesDevolucionController::class, 'store'])->name('vales-devolucion.store');
-        // Route::get('/vales-devolucion/{vale}', [App\Http\Controllers\Admin\Ventas\ValesDevolucionController::class, 'show'])->name('vales-devolucion.show');
-        // Route::get('/vales-devolucion/{vale}/edit', [App\Http\Controllers\Admin\Ventas\ValesDevolucionController::class, 'edit'])->name('vales-devolucion.edit');
-        // Route::put('/vales-devolucion/{vale}', [App\Http\Controllers\Admin\Ventas\ValesDevolucionController::class, 'update'])->name('vales-devolucion.update');
-        // Route::delete('/vales-devolucion/{vale}', [App\Http\Controllers\Admin\Ventas\ValesDevolucionController::class, 'destroy'])->name('vales-devolucion.destroy');
-        // Route::get('/recepcion', [App\Http\Controllers\Admin\Ventas\RecepcionController::class, 'index'])->name('recepcion.index');
-        // Route::get('/recepcion/create', [App\Http\Controllers\Admin\Ventas\RecepcionController::class, 'create'])->name('recepcion.create');
-        // Route::post('/recepcion', [App\Http\Controllers\Admin\Ventas\RecepcionController::class, 'store'])->name('recepcion.store');
-        // Route::get('/recepcion/{recepcion}', [App\Http\Controllers\Admin\Ventas\RecepcionController::class, 'show'])->name('recepcion.show');
-        // Route::get('/recepcion/{recepcion}/edit', [App\Http\Controllers\Admin\Ventas\RecepcionController::class, 'edit'])->name('recepcion.edit');
-        // Route::put('/recepcion/{recepcion}', [App\Http\Controllers\Admin\Ventas\RecepcionController::class, 'update'])->name('recepcion.update');
-        // Route::delete('/recepcion/{recepcion}', [App\Http\Controllers\Admin\Ventas\RecepcionController::class, 'destroy'])->name('recepcion.destroy');
-        // Route::get('/inventarios', [App\Http\Controllers\Admin\Ventas\InventarioController::class, 'index'])->name('inventarios.index');
-        // Route::get('/inventarios/create', [App\Http\Controllers\Admin\Ventas\InventarioController::class, 'create'])->name('inventarios.create');
-        // Route::post('/inventarios', [App\Http\Controllers\Admin\Ventas\InventarioController::class, 'store'])->name('inventarios.store');
-        // Route::get('/inventarios/{inventario}', [App\Http\Controllers\Admin\Ventas\InventarioController::class, 'show'])->name('inventarios.show');
-        // Route::get('/inventarios/{inventario}/edit', [App\Http\Controllers\Admin\Ventas\InventarioController::class, 'edit'])->name('inventarios.edit');
-        // Route::put('/inventarios/{inventario}', [App\Http\Controllers\Admin\Ventas\InventarioController::class, 'update'])->name('inventarios.update');
-        // Route::delete('/inventarios/{inventario}', [App\Http\Controllers\Admin\Ventas\InventarioController::class, 'destroy'])->name('inventarios.destroy');
+        // Guías de Entrega (Ventas)
+        Route::get('/guias-entrega', [App\Http\Controllers\Admin\Ventas\GuiaEntregaController::class, 'index'])->name('guias-entrega.index');
+        Route::get('/guias-entrega/create', [App\Http\Controllers\Admin\Ventas\GuiaEntregaController::class, 'create'])->name('guias-entrega.create');
+        Route::post('/guias-entrega', [App\Http\Controllers\Admin\Ventas\GuiaEntregaController::class, 'store'])->name('guias-entrega.store');
+        Route::get('/guias-entrega/{guia}', [App\Http\Controllers\Admin\Ventas\GuiaEntregaController::class, 'show'])->name('guias-entrega.show');
+        Route::get('/guias-entrega/{guia}/edit', [App\Http\Controllers\Admin\Ventas\GuiaEntregaController::class, 'edit'])->name('guias-entrega.edit');
+        Route::put('/guias-entrega/{guia}', [App\Http\Controllers\Admin\Ventas\GuiaEntregaController::class, 'update'])->name('guias-entrega.update');
+        Route::delete('/guias-entrega/{guia}', [App\Http\Controllers\Admin\Ventas\GuiaEntregaController::class, 'destroy'])->name('guias-entrega.destroy');
+        Route::post('/guias-entrega/{guia}/cambiar-estado', [App\Http\Controllers\Admin\Ventas\GuiaEntregaController::class, 'cambiarEstado'])->name('guias-entrega.cambiar-estado');
+
+        // Vales de Devolución (Ventas)
+        Route::get('/vales-devolucion', [App\Http\Controllers\Admin\Ventas\ValesDevolucionController::class, 'index'])->name('vales-devolucion.index');
+        Route::get('/vales-devolucion/create', [App\Http\Controllers\Admin\Ventas\ValesDevolucionController::class, 'create'])->name('vales-devolucion.create');
+        Route::post('/vales-devolucion', [App\Http\Controllers\Admin\Ventas\ValesDevolucionController::class, 'store'])->name('vales-devolucion.store');
+        Route::get('/vales-devolucion/{vale}', [App\Http\Controllers\Admin\Ventas\ValesDevolucionController::class, 'show'])->name('vales-devolucion.show');
+        Route::get('/vales-devolucion/{vale}/edit', [App\Http\Controllers\Admin\Ventas\ValesDevolucionController::class, 'edit'])->name('vales-devolucion.edit');
+        Route::put('/vales-devolucion/{vale}', [App\Http\Controllers\Admin\Ventas\ValesDevolucionController::class, 'update'])->name('vales-devolucion.update');
+        Route::delete('/vales-devolucion/{vale}', [App\Http\Controllers\Admin\Ventas\ValesDevolucionController::class, 'destroy'])->name('vales-devolucion.destroy');
+        Route::post('/vales-devolucion/{vale}/cambiar-estado', [App\Http\Controllers\Admin\Ventas\ValesDevolucionController::class, 'cambiarEstado'])->name('vales-devolucion.cambiar-estado');
+
+        // Recepción (Ventas)
+        Route::get('/recepcion', [App\Http\Controllers\Admin\Ventas\RecepcionController::class, 'index'])->name('recepcion.index');
+        Route::get('/recepcion/create', [App\Http\Controllers\Admin\Ventas\RecepcionController::class, 'create'])->name('recepcion.create');
+        Route::post('/recepcion', [App\Http\Controllers\Admin\Ventas\RecepcionController::class, 'store'])->name('recepcion.store');
+        Route::get('/recepcion/{recepcion}', [App\Http\Controllers\Admin\Ventas\RecepcionController::class, 'show'])->name('recepcion.show');
+        Route::get('/recepcion/{recepcion}/edit', [App\Http\Controllers\Admin\Ventas\RecepcionController::class, 'edit'])->name('recepcion.edit');
+        Route::put('/recepcion/{recepcion}', [App\Http\Controllers\Admin\Ventas\RecepcionController::class, 'update'])->name('recepcion.update');
+        Route::delete('/recepcion/{recepcion}', [App\Http\Controllers\Admin\Ventas\RecepcionController::class, 'destroy'])->name('recepcion.destroy');
+        Route::post('/recepcion/{recepcion}/cambiar-estado', [App\Http\Controllers\Admin\Ventas\RecepcionController::class, 'cambiarEstado'])->name('recepcion.cambiar-estado');
     });
 
     # Módulo Compras - Documentos
@@ -860,7 +885,7 @@ Route::middleware(['auth', 'admin.access', 'permission:mantenimiento'])->prefix(
 #POS
 
 Route::group(['middleware' => ['auth', 'admin.access', 'permission:ventas']], function () {
-    Route::prefix('admin/ventas/pos')->name('admin.ventas.pos.')->group(function () {
+    Route::prefix('admin/ventas/pos')->name('admin.ventas.pos.')->middleware('permission:ventas')->group(function () {
         
         // Ruta principal del POS
         Route::get('/', [\App\Http\Controllers\Admin\Ventas\POSController::class, 'index'])->name('index');

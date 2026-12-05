@@ -86,6 +86,21 @@ class Venta extends Model
     {
         return $this->hasMany(PagoVenta::class);
     }
+
+    public function guiasEntrega()
+    {
+        return $this->hasMany(GuiaEntregaVenta::class, 'venta_id');
+    }
+
+    public function valesDevolucion()
+    {
+        return $this->hasMany(ValeDevolucionVenta::class, 'venta_id');
+    }
+
+    public function recepciones()
+    {
+        return $this->hasMany(RecepcionVenta::class, 'venta_id');
+    }
    
     // Generador de código automático
     public static function generarCodigo()

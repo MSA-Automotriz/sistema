@@ -1,9 +1,15 @@
+# Desactivar listado de directorios
+Options -Indexes
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
     </IfModule>
 
     RewriteEngine On
+
+    # Bloquear dotfiles ocultos (.env, .git, etc.)
+    RewriteRule ^\..* - [F,L]
 
 
     # Ensure Authorization Header Is Passed To Laravel
@@ -20,3 +26,12 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Cabeceras de Seguridad HTTP
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header unset X-Powered-By
+</IfModule>
+

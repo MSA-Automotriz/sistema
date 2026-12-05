@@ -31,9 +31,15 @@
             <!-- Pestañas Modernas -->
             <ul class="nav nav-tabs nav-fill border-0 premium-tabs" id="vehiculosTab" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <a class="nav-link active fw-bold py-3" id="vehiculoscat-tab" data-bs-toggle="tab" data-bs-target="#vehiculoscat" 
+                    <a class="nav-link {{ ($tabActivo ?? 'catalogo') === 'catalogo' ? 'active' : '' }} fw-bold py-3" id="vehiculoscat-tab" data-bs-toggle="tab" data-bs-target="#vehiculoscat" 
                        href="{{ route('admin.productos-servicios.vehiculos.caracteristicas.vehiculo.index') }}" type="button" role="tab">
                        <i class="fas fa-car-side me-2"></i> Catálogo
+                    </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link {{ ($tabActivo ?? 'catalogo') === 'stock' ? 'active' : '' }} fw-bold py-3" id="stock-tab" data-bs-toggle="tab" data-bs-target="#stock" 
+                       href="#stock" type="button" role="tab">
+                       <i class="fas fa-warehouse me-2"></i> Stock / Inventario
                     </a>
                 </li>
                 <li class="nav-item" role="presentation">
@@ -78,13 +84,17 @@
                 <!-- Contenido de las Pestañas -->
                 <div class="tab-content" id="vehiculosTabContent">
                     <!-- Vehículos Catálogo -->
-                    <div class="tab-pane fade show active" id="vehiculoscat" role="tabpanel">
+                    <div class="tab-pane fade {{ ($tabActivo ?? 'catalogo') === 'catalogo' ? 'show active' : '' }}" id="vehiculoscat" role="tabpanel">
                         <div id="vehiculoscat-content">
                             <div class="text-center py-5">
                                 <div class="spinner-border text-primary mb-3" role="status"></div>
                                 <p class="text-muted">Cargando catálogo...</p>
                             </div>
                         </div>
+                    </div>
+                    <!-- Stock / Inventario por Marca -->
+                    <div class="tab-pane fade {{ ($tabActivo ?? 'catalogo') === 'stock' ? 'show active' : '' }}" id="stock" role="tabpanel">
+                        @include('admin.productos-servicios.vehiculos.partials.stock-tab')
                     </div>
                     <!-- Marcas -->
                     <div class="tab-pane fade" id="marcas" role="tabpanel">

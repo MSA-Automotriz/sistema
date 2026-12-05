@@ -535,16 +535,10 @@
             <div class="d-flex flex-column sidebar-height">
                 <!-- Sidebar Header -->
                 <div class="d-flex align-items-center justify-content-between p-3 border-bottom" :class="darkMode ? 'border-dark-custom' : ''">
-                    <div class="d-flex align-items-center">
-                        <img :class="{ 'me-3': !collapsed || isMobile() }" 
-                             class="logo-img" 
+                    <div class="d-flex align-items-center justify-content-center flex-grow-1">
+                        <img class="logo-img" 
                              src="{{ asset('img/logo-MSA.png') }}" 
                              alt="MSA Automotriz">
-                        <h5 x-show="!collapsed || isMobile()" 
-                            class="mb-0 fw-bold" 
-                            :class="darkMode ? 'text-light' : 'text-dark'">
-                            MSA
-                        </h5>
                     </div>
                     
                     <!-- Mobile close button -->
@@ -643,23 +637,29 @@
                                         </svg>
                                     </button>
                                     <div x-show="openSub" class="ps-4">
-                                        <a href="#" class="nav-link d-block py-2 px-3 rounded small position-relative" :class="darkMode ? 'text-light-50 hover-dark' : 'text-secondary hover-light'">
-                                            Guías de entrega
-                                            <small class="ms-2 d-inline-flex align-items-center">
-                                                <span class="badge bg-danger badge-notification rounded-pill">Prox</span>
-                                            </small>
+                                        <a href="{{ route('admin.ventas.ventas.guias-entrega.index') }}" 
+                                           class="nav-link d-block py-2 px-3 rounded small position-relative" 
+                                           :class="[
+                                               darkMode ? 'text-light-50 hover-dark' : 'text-secondary hover-light',
+                                               isActive('admin/ventas/ventas/guias-entrega*') ? 'submenu-item-active fw-bold text-primary' : ''
+                                           ]">
+                                            <i class="fas fa-truck-loading me-2 text-primary"></i> Guías de entrega
                                         </a>
-                                        <a href="#" class="nav-link d-block py-2 px-3 rounded small position-relative" :class="darkMode ? 'text-light-50 hover-dark' : 'text-secondary hover-light'">
-                                            Vales de devolución
-                                            <small class="ms-2 d-inline-flex align-items-center">
-                                                <span class="badge bg-danger badge-notification rounded-pill">Prox</span>
-                                            </small>
+                                        <a href="{{ route('admin.ventas.ventas.vales-devolucion.index') }}" 
+                                           class="nav-link d-block py-2 px-3 rounded small position-relative" 
+                                           :class="[
+                                               darkMode ? 'text-light-50 hover-dark' : 'text-secondary hover-light',
+                                               isActive('admin/ventas/ventas/vales-devolucion*') ? 'submenu-item-active fw-bold text-primary' : ''
+                                           ]">
+                                            <i class="fas fa-undo-alt me-2 text-danger"></i> Vales de devolución
                                         </a>
-                                        <a href="#" class="nav-link d-block py-2 px-3 rounded small position-relative" :class="darkMode ? 'text-light-50 hover-dark' : 'text-secondary hover-light'">
-                                            Recepción
-                                            <small class="ms-2 d-inline-flex align-items-center">
-                                                <span class="badge bg-danger badge-notification rounded-pill">Prox</span>
-                                            </small>
+                                        <a href="{{ route('admin.ventas.ventas.recepcion.index') }}" 
+                                           class="nav-link d-block py-2 px-3 rounded small position-relative" 
+                                           :class="[
+                                               darkMode ? 'text-light-50 hover-dark' : 'text-secondary hover-light',
+                                               isActive('admin/ventas/ventas/recepcion*') ? 'submenu-item-active fw-bold text-primary' : ''
+                                           ]">
+                                            <i class="fas fa-inbox me-2 text-info"></i> Recepción
                                         </a>
                                     </div>
                                 </div>
@@ -799,7 +799,7 @@
                         </li>
                         @endif
 
-                        @if(auth()->check() && auth()->user()->hasPermission('almacenes'))
+                        @if(auth()->check() && (auth()->user()->hasPermission('almacenes') || auth()->user()->hasPermission('vehiculos')))
                         <!-- Productos/Servicios (antes Catálogos) -->
                         <li class="nav-item">
                             <button @click="activeMenu = (activeMenu === 'productos-servicios') ? null : 'productos-servicios'" 
@@ -1131,7 +1131,7 @@
                         </li>
                         @endif
 
-                        @if(auth()->check() && auth()->user()->hasPermission('almacenes'))
+                        @if(auth()->check() && (auth()->user()->hasPermission('almacenes') || auth()->user()->hasPermission('vehiculos')))
                         <!-- Almacenes -->
                         <li class="nav-item">
                             <a href="{{ route('admin.almacenes.index') }}"

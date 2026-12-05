@@ -25,4 +25,27 @@ class Cliente extends Model
     {
         return $this->hasMany(Telefono::class);
     }
+
+    public function getNombreCompletoAttribute()
+    {
+        if ($this->tipo_cliente === 'juridica' && !empty($this->razon_social)) {
+            return $this->razon_social;
+        }
+        return trim("{$this->nombres} {$this->apellido_paterno} {$this->apellido_materno}");
+    }
+
+    public function guiasEntrega()
+    {
+        return $this->hasMany(GuiaEntregaVenta::class, 'cliente_id');
+    }
+
+    public function valesDevolucion()
+    {
+        return $this->hasMany(ValeDevolucionVenta::class, 'cliente_id');
+    }
+
+    public function recepciones()
+    {
+        return $this->hasMany(RecepcionVenta::class, 'cliente_id');
+    }
 }
