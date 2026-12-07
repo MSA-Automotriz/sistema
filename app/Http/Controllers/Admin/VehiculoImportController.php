@@ -123,7 +123,7 @@ class VehiculoImportController extends Controller
 {
     public function showImportForm()
     {
-        return view('admin.productos-servicios.vehiculos.pestanas');
+        return redirect()->route('admin.productos-servicios.vehiculos.index', ['tab' => 'stock']);
     }
 
     public function import(Request $request)
