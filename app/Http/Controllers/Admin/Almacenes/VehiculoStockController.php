@@ -58,6 +58,11 @@ class VehiculoStockController extends Controller
             'marca_clave' => 'required|string|max:50',
             'tipo_plantilla' => 'required|string|max:30',
             'modelo' => 'required|string|max:150',
+            'pvc' => 'nullable|numeric',
+            'pvp' => 'nullable|numeric',
+            'km_recorridos' => 'nullable|numeric',
+            'fecha_compra' => 'nullable|date',
+            'fecha_separacion' => 'nullable|date',
         ]);
 
         $data = $request->except(['_token', '_method']);
@@ -65,39 +70,44 @@ class VehiculoStockController extends Controller
 
         VehiculoStock::create($data);
 
-        return redirect()->route('admin.productos-servicios.vehiculos.index', [
-            'tab' => 'stock',
-            'marca' => $request->marca_clave,
-            'tipo' => $request->tipo_plantilla,
-        ])->with('success', 'Unidad registrada en el stock correctamente.');
+        return redirect()->back()->with('success', 'Unidad registrada en el stock correctamente.');
     }
 
     public function update(Request $request, $id)
     {
         $item = VehiculoStock::findOrFail($id);
 
+        $request->validate([
+            'modelo' => 'required|string|max:150',
+            'hoja_mes' => 'nullable|string|max:100',
+            'color' => 'nullable|string|max:100',
+            'anio' => 'nullable|string|max:20',
+            'vin' => 'nullable|string|max:100',
+            'nro_motor' => 'nullable|string|max:100',
+            'ubicacion' => 'nullable|string|max:150',
+            'status_unidad' => 'nullable|string|max:100',
+            'condicion_venta' => 'nullable|string|max:150',
+            'nombre_cliente' => 'nullable|string|max:200',
+            'pvc' => 'nullable|numeric',
+            'pvp' => 'nullable|numeric',
+            'nro_factura_compra' => 'nullable|string|max:100',
+            'dua' => 'nullable|string|max:100',
+            'fecha_compra' => 'nullable|date',
+            'notas' => 'nullable|string',
+        ]);
+
         $data = $request->except(['_token', '_method']);
         $item->update($data);
 
-        return redirect()->route('admin.productos-servicios.vehiculos.index', [
-            'tab' => 'stock',
-            'marca' => $item->marca_clave,
-            'tipo' => $item->tipo_plantilla,
-        ])->with('success', 'Unidad actualizada correctamente.');
+        return redirect()->back()->with('success', 'Unidad actualizada correctamente.');
     }
 
     public function destroy($id)
     {
         $item = VehiculoStock::findOrFail($id);
-        $marca = $item->marca_clave;
-        $tipo = $item->tipo_plantilla;
         $item->delete();
 
-        return redirect()->route('admin.productos-servicios.vehiculos.index', [
-            'tab' => 'stock',
-            'marca' => $marca,
-            'tipo' => $tipo,
-        ])->with('success', 'Unidad eliminada del stock.');
+        return redirect()->back()->with('success', 'Unidad eliminada del stock.');
     }
 
     public function importar(Request $request)

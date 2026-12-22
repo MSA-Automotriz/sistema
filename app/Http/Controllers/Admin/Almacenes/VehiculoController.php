@@ -34,8 +34,37 @@ class VehiculoController extends Controller
         $tipoSeleccionado = $request->get('tipo', 'inventario');
         $tabActivo = $request->get('tab', 'catalogo');
 
+        $hojasMes = \App\Models\VehiculoStock::where('marca_clave', $marcaSeleccionada)
+            ->where('tipo_plantilla', $tipoSeleccionado)
+            ->whereNotNull('hoja_mes')
+            ->where('hoja_mes', '!=', '')
+            ->distinct()
+            ->pluck('hoja_mes');
+
+        $aniosStock = $hojasMes->map(function ($hm) {
+            return preg_match('/\b(20\d{2})\b/', (string) $hm, $m) ? $m[1] : null;
+        })->filter()->unique()->sortDesc()->values();
+
+        $mesesOrden = [
+            'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
+            'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE',
+        ];
+        $mesesStock = collect($mesesOrden)->filter(function ($mes) use ($hojasMes) {
+            return $hojasMes->contains(fn ($hm) => str_contains(strtoupper((string) $hm), $mes));
+        })->values();
+
+        $anioSeleccionado = $request->get('anio_stock', '');
+        $mesSeleccionado = $request->get('mes_stock', '');
+
         $stockQuery = \App\Models\VehiculoStock::where('marca_clave', $marcaSeleccionada)
             ->where('tipo_plantilla', $tipoSeleccionado);
+
+        if ($request->filled('anio_stock')) {
+            $stockQuery->where('hoja_mes', 'like', '%' . $request->anio_stock . '%');
+        }
+        if ($request->filled('mes_stock')) {
+            $stockQuery->where('hoja_mes', 'like', '%' . $request->mes_stock . '%');
+        }
 
         if ($request->filled('search_stock')) {
             $s = $request->search_stock;
@@ -55,7 +84,8 @@ class VehiculoController extends Controller
 
         return view('admin.productos-servicios.vehiculos.pestanas', compact(
             'Vehiculos', 'marcas', 'modelos', 'versiones', 'aniosModelo', 'colores',
-            'marcasStock', 'tiposStock', 'marcaSeleccionada', 'tipoSeleccionado', 'tabActivo', 'stockItems'
+            'marcasStock', 'tiposStock', 'marcaSeleccionada', 'tipoSeleccionado', 'tabActivo', 'stockItems',
+            'aniosStock', 'anioSeleccionado', 'mesesStock', 'mesSeleccionado'
         ));
     }
 
