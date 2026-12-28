@@ -15,6 +15,8 @@ class VehiculoStock extends Model
         'marca_clave',
         'tipo_plantilla',
         'hoja_mes',
+        'anio_hoja',
+        'mes_hoja',
         'marca_texto',
         'modelo',
         'color',
@@ -32,6 +34,7 @@ class VehiculoStock extends Model
         'institucion_financiera',
         'asesor',
         'nombre_cliente',
+        'precio_cliente',
         'status_facturacion',
         'pvp',
         'fecha_venta',
@@ -42,6 +45,7 @@ class VehiculoStock extends Model
         'fecha_entrega_duas',
         'reporte_venta_gdv',
         'reporte_entrega_gdv',
+        'fecha_entrega_gdv',
         'status_marca',
         'status_msa',
         'reportado_odim',
@@ -69,7 +73,9 @@ class VehiculoStock extends Model
         'fecha_venta' => 'date',
         'fecha_separacion' => 'date',
         'fecha_entrega_duas' => 'date',
+        'fecha_entrega_gdv' => 'date',
         'fecha_entrega' => 'date',
+        'anio_hoja' => 'integer',
         'pvc' => 'decimal:2',
         'pvc_sin_igv' => 'decimal:2',
         'pvp' => 'decimal:2',
@@ -125,5 +131,42 @@ class VehiculoStock extends Model
             'test_drive' => 'Test Drive',
             'camiones_msa' => 'Camiones MSA',
         ];
+    }
+
+    public static function mesesOrden(): array
+    {
+        return [
+            'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
+            'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE',
+        ];
+    }
+
+    public static function extraerMesDeHoja(?string $hoja): ?string
+    {
+        if (!$hoja) {
+            return null;
+        }
+        $upper = mb_strtoupper(trim($hoja), 'UTF-8');
+        $upper = str_replace(['Á', 'É', 'Í', 'Ó', 'Ú'], ['A', 'E', 'I', 'O', 'U'], $upper);
+
+        if (str_contains($upper, 'SETIEMBRE') || str_contains($upper, 'SEPTIEMBRE')) {
+            return 'SEPTIEMBRE';
+        }
+
+        foreach (self::mesesOrden() as $mes) {
+            if (str_contains($upper, $mes)) {
+                return $mes;
+            }
+        }
+
+        return null;
+    }
+
+    public static function extraerAnioDeHoja(?string $hoja, ?int $fallbackAnio = null): ?int
+    {
+        if ($hoja && preg_match('/\b(20\d{2})\b/', $hoja, $m)) {
+            return (int) $m[1];
+        }
+        return $fallbackAnio;
     }
 }

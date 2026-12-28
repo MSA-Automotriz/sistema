@@ -34,36 +34,56 @@ class VehiculoController extends Controller
         $tipoSeleccionado = $request->get('tipo', 'inventario');
         $tabActivo = $request->get('tab', 'catalogo');
 
-        $hojasMes = \App\Models\VehiculoStock::where('marca_clave', $marcaSeleccionada)
-            ->where('tipo_plantilla', $tipoSeleccionado)
-            ->whereNotNull('hoja_mes')
-            ->where('hoja_mes', '!=', '')
-            ->distinct()
-            ->pluck('hoja_mes');
+        $baseStock = \App\Models\VehiculoStock::where('marca_clave', $marcaSeleccionada)
+            ->where('tipo_plantilla', $tipoSeleccionado);
 
-        $aniosStock = $hojasMes->map(function ($hm) {
-            return preg_match('/\b(20\d{2})\b/', (string) $hm, $m) ? $m[1] : null;
+        $hojasInfo = (clone $baseStock)
+            ->select('hoja_mes', 'anio_hoja', 'mes_hoja')
+            ->distinct()
+            ->get();
+
+        $aniosStock = $hojasInfo->map(function ($row) {
+            return $row->anio_hoja ?: \App\Models\VehiculoStock::extraerAnioDeHoja($row->hoja_mes);
         })->filter()->unique()->sortDesc()->values();
 
-        $mesesOrden = [
-            'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
-            'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE',
-        ];
-        $mesesStock = collect($mesesOrden)->filter(function ($mes) use ($hojasMes) {
-            return $hojasMes->contains(fn ($hm) => str_contains(strtoupper((string) $hm), $mes));
+        $mesesOrden = \App\Models\VehiculoStock::mesesOrden();
+        $mesesPresentes = $hojasInfo->map(function ($row) {
+            return $row->mes_hoja ?: \App\Models\VehiculoStock::extraerMesDeHoja($row->hoja_mes);
+        })->filter()->unique();
+
+        $mesesStock = collect($mesesOrden)->filter(function ($mes) use ($mesesPresentes) {
+            return $mesesPresentes->contains($mes);
         })->values();
 
         $anioSeleccionado = $request->get('anio_stock', '');
         $mesSeleccionado = $request->get('mes_stock', '');
 
-        $stockQuery = \App\Models\VehiculoStock::where('marca_clave', $marcaSeleccionada)
-            ->where('tipo_plantilla', $tipoSeleccionado);
+        $stockQuery = clone $baseStock;
 
         if ($request->filled('anio_stock')) {
-            $stockQuery->where('hoja_mes', 'like', '%' . $request->anio_stock . '%');
+            $anioFiltro = (int) $request->anio_stock;
+            $stockQuery->where(function ($q) use ($anioFiltro) {
+                $q->where('anio_hoja', $anioFiltro)
+                  ->orWhere(function ($q2) use ($anioFiltro) {
+                      $q2->whereNull('anio_hoja')
+                         ->where('hoja_mes', 'like', '%' . $anioFiltro . '%');
+                  });
+            });
         }
         if ($request->filled('mes_stock')) {
-            $stockQuery->where('hoja_mes', 'like', '%' . $request->mes_stock . '%');
+            $mesFiltro = strtoupper(trim($request->mes_stock));
+            $stockQuery->where(function ($q) use ($mesFiltro) {
+                $q->where('mes_hoja', $mesFiltro)
+                  ->orWhere(function ($q2) use ($mesFiltro) {
+                      $q2->whereNull('mes_hoja')
+                         ->where(function ($q3) use ($mesFiltro) {
+                             $q3->where('hoja_mes', 'like', '%' . $mesFiltro . '%');
+                             if ($mesFiltro === 'SEPTIEMBRE') {
+                                 $q3->orWhere('hoja_mes', 'like', '%SETIEMBRE%');
+                             }
+                         });
+                  });
+            });
         }
 
         if ($request->filled('search_stock')) {
@@ -72,15 +92,21 @@ class VehiculoController extends Controller
                 $q->where('vin', 'like', "%{$s}%")
                   ->orWhere('nro_motor', 'like', "%{$s}%")
                   ->orWhere('modelo', 'like', "%{$s}%")
+                  ->orWhere('marca_texto', 'like', "%{$s}%")
                   ->orWhere('nombre_cliente', 'like', "%{$s}%")
-                  ->orWhere('numero_placa', 'like', "%{$s}%");
+                  ->orWhere('numero_placa', 'like', "%{$s}%")
+                  ->orWhere('asesor', 'like', "%{$s}%")
+                  ->orWhere('dua', 'like', "%{$s}%")
+                  ->orWhere('nro_factura_compra', 'like', "%{$s}%")
+                  ->orWhere('nro_factura_venta', 'like', "%{$s}%")
+                  ->orWhere('ubicacion', 'like', "%{$s}%");
             });
         }
         if ($request->filled('status_stock')) {
             $stockQuery->where('status_unidad', $request->status_stock);
         }
 
-        $stockItems = $stockQuery->orderBy('id', 'desc')->paginate(15, ['*'], 'stock_page')->withQueryString();
+        $stockItems = $stockQuery->orderBy('id', 'desc')->paginate(25, ['*'], 'stock_page')->withQueryString();
 
         return view('admin.productos-servicios.vehiculos.pestanas', compact(
             'Vehiculos', 'marcas', 'modelos', 'versiones', 'aniosModelo', 'colores',
