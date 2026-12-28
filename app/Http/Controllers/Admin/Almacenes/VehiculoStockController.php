@@ -537,7 +537,7 @@ class VehiculoStockController extends Controller
         if (!empty($mapped['color']) && preg_match('/^[A-HJ-NPR-Z0-9]{17}$/i', trim($mapped['color']))) {
             return true;
         }
-        // Si en "anio" cayó un texto sin dígitos (ej. nombre de asesor como ADRIANA, JEAN, GABY)
+        // Si en "anio" cayó un texto sin dígitos (ej. nombre de asesor en lugar de año)
         if (!empty($mapped['anio']) && !preg_match('/\d/', $mapped['anio'])) {
             return true;
         }

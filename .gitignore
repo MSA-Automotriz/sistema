@@ -21,3 +21,6 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+/plantillas-sistema/
+/database/vehiculos_stock_produccion.sql
+/database/vehiculos_stock_produccion.sql.gz
